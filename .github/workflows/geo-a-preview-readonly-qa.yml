@@ -46,17 +46,18 @@ jobs:
              const response = await page.goto(url,{waitUntil:"domcontentloaded",timeout:22000});
              await page.waitForTimeout(700);
              const title = (await page.title()).slice(0,110);
-             const finalUrl=page.url();
+             const parsedUrl=new URL(page.url());
+          const finalUrl=parsedUrl.origin+parsedUrl.pathname;
              const excerpt=(await page.locator("body").innerText({timeout:5000}).catch(()=>"")).slice(0,800);
-             const protectedPage=/vercel authentication|deployment protection|authentication required|sign in to vercel|security checkpoint|checkpoint|verify you are human/i.test(title+" "+excerpt+" "+finalUrl);
-             const scroll=await page.evaluate(()=>({viewport:window.innerWidth,docWidth:document.documentElement.scrollWidth,bodyWidth:document.body?.scrollWidth||0}));
+             const protectedPage=/vercel authentication|deployment protection|authentication required|sign in to vercel|login[ \\u2013-]+vercel|security checkpoint|checkpoint|verify you are human/i.test(title+" "+excerpt+" "+finalUrl)||(parsedUrl.hostname==="vercel.com"&&parsedUrl.pathname.startsWith("/login"));
+             const scroll=await page.evaluate(()=>({viewport:window.innerWidth,docWidth:document.documentElement.scrollWidth,bodyWidth:document.body?.scrollWidth||0,offenders:[...document.querySelectorAll("body *")].filter(el=>{const b=el.getBoundingClientRect();return b.width>0&&b.right>window.innerWidth+4}).slice(0,5).map(el=>({tag:el.tagName,cls:String(el.className).slice(0,90),right:Math.round(el.getBoundingClientRect().right)}))}));
              const status=response?.status()??null;
              report[mode]={status,title,finalUrl,protectedPage,overflow:scroll.docWidth>scroll.viewport+4,scroll};
              await page.screenshot({path:path.join(outDir,name+"-"+mode+".png"),fullPage:false,timeout:7000}).catch(()=>{});
             } catch(e) {report[mode]={error:String(e).slice(0,240)};}
             await context.close();
            }
-           report.pass=report.desktop.status===200&&report.mobile.status===200&&!report.desktop.protectedPage&&!report.mobile.protectedPage&&!report.mobile.overflow;
+           report.pass=report.desktop.status===200&&report.mobile.status===200&&!report.desktop.protectedPage&&!report.mobile.protectedPage&&!report.desktop.overflow&&!report.mobile.overflow;
            results.push(report);
            console.log(name+" DESKTOP "+JSON.stringify(report.desktop)+" MOBILE "+JSON.stringify(report.mobile)+" PASS="+report.pass);
           }
