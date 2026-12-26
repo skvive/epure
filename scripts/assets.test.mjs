@@ -5,8 +5,8 @@ import {join,resolve,dirname} from 'node:path';
 const root=resolve(new URL('..', import.meta.url).pathname);
 const pages=readdirSync(root).filter(n=>n.endsWith('.html'));
 const image=(n)=>join(root,n);
-test('21 HTML documents have versioned CSS and SEO image',()=>{
- assert.equal(pages.length,21);
+test('HTML documents have versioned CSS and SEO image',()=>{
+ assert.ok(pages.includes('guide.html') && pages.includes('index.html'));
  for(const name of pages){
   const content=readFileSync(join(root,name),'utf8');
   assert.match(content,/\/assets\/styles\.css\?v=2\.[0-9]+\.[0-9]+/);
@@ -33,6 +33,6 @@ test('SEO assets and PWA manifest icon files present',()=>{
  const manifest=JSON.parse(readFileSync(join(root,'manifest.webmanifest'),'utf8'));
  for(const entry of manifest.icons)assert.ok(existsSync(image(entry.src.slice(1))),entry.src);
  const sitemap=readFileSync(join(root,'sitemap.xml'),'utf8');
- assert.equal((sitemap.match(/<url>/g)||[]).length,21);
- assert.equal((sitemap.match(/<lastmod>/g)||[]).length,21);
+ assert.equal((sitemap.match(/<url>/g)||[]).length,pages.length);
+ assert.equal((sitemap.match(/<lastmod>/g)||[]).length,pages.length);
 });

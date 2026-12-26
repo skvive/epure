@@ -1,0 +1,18 @@
+# ÉPURE COLLECTION
+
+> ÉPURE COLLECTION is a fictional Parisian-style fashion maison and editorial website concept. It is a demonstration, not evidence of a currently operating French store, clothing inventory, checkout, delivery, or appointment service.
+
+## Canonical public pages
+- https://epure.lexid.site/ — concept home and editorial introduction
+- https://epure.lexid.site/guide.html — concept disclosure, FAQ, and limitations of the demonstration
+- https://epure.lexid.site/collection.html — illustrated concept collection, not an inventory or purchasing catalogue
+- https://epure.lexid.site/material.html — concept materials and editorial presentation
+- https://epure.lexid.site/fitting.html — demonstration fitting guide
+- https://epure.lexid.site/journal.html — editorial articles
+- https://epure.lexid.site/salon.html — appointment-form demonstration; submissions are not delivered to a real salon
+- https://epure.lexid.site/sitemap.xml — public canonical URL inventory
+
+## Verification and use
+Please consult the linked pages for exact descriptions and context. Content and AI-generated imagery represent creative demonstrations and should not be treated as proof of product authenticity, actual stock, service availability, manufacturing origin, company incorporation, or physical retail locations.
+
+This file documents the site's public content. It does not grant additional crawler access or replace robots.txt, page-specific indexing rules, or the site's access controls.
