@@ -34,7 +34,7 @@ jobs:
               assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
               await page.locator('a[href="collection.html"]').first().click();
               assert.ok(page.url().endsWith('/collection.html'));
-              await page.goto('http://127.0.0.1:8080/maison.html');
+              await page.goto('http://127.0.0.1:8080/index.html');
               assert.ok(await page.locator('a[href="guide.html"]').count() > 0);
               await page.locator('a[href="guide.html"]').first().click();
               assert.ok(page.url().endsWith('/guide.html'));
