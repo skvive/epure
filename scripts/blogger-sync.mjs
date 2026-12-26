@@ -1,12 +1,13 @@
 import fs from 'node:fs/promises';
 const base = new URL('../', import.meta.url);
 const posts = JSON.parse(await fs.readFile(new URL('content/articles.json',base),'utf8'));
+const faqs = JSON.parse(await fs.readFile(new URL('content/post-faq-v1.json',base),'utf8'));
 const opts = new Set(process.argv.slice(2));
 const apply = opts.has('--apply'), publish = opts.has('--publish');
 const blogId = process.env.BLOGGER_BLOG_ID;
 const required=['BLOGGER_BLOG_ID','BLOGGER_CLIENT_ID','BLOGGER_CLIENT_SECRET','BLOGGER_OAUTH_REFRESH_TOKEN'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const postBody = a=>`<p>${esc(a.excerpt)}</p>${a.body.map(([heading,copy])=>`<h2>${esc(heading)}</h2><p>${esc(copy)}</p>`).join('')}<p><a href="https://epure.lexid.site/article-${encodeURIComponent(a.slug)}.html">ÉPURE 원문 및 컬렉션 살펴보기 →</a></p><p><small>© 2026 ÉPURE / 브랜드 데모</small></p>`;
+const postBody = a=>`<p>${esc(a.excerpt)}</p>${a.body.map(([heading,copy])=>`<h2>${esc(heading)}</h2><p>${esc(copy)}</p>`).join('')}${(faqs['article-'+a.slug+'.html']||[]).map(([q,answer])=>`<h2>${esc(q)}</h2><p>${esc(answer)}</p>`).join('')}<p><a href="https://epure.lexid.site/article-${encodeURIComponent(a.slug)}.html">ÉPURE 원문 및 컬렉션 살펴보기 →</a></p><p><small>© 2026 ÉPURE / 브랜드 데모</small></p>`;
 if (!apply) { console.log(JSON.stringify({mode:'dry-run',publish:false,items:posts.map(p=>({title:p.title,slug:p.slug,labels:[p.category,'epure-origin']}))},null,2));process.exit(0); }
 if (required.some(k=>!process.env[k])) { console.error('Missing OAuth env: '+required.filter(k=>!process.env[k]).join(', '));process.exit(2); }
 const tokRes=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:process.env.BLOGGER_CLIENT_ID,client_secret:process.env.BLOGGER_CLIENT_SECRET,refresh_token:process.env.BLOGGER_OAUTH_REFRESH_TOKEN,grant_type:'refresh_token'})});

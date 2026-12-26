@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - geo/a-epure-concept-guide-20261126
+      - geo/a-epure-post-faq-20261227
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,6 +39,9 @@ jobs:
               assert.ok(await page.locator('a[href="guide.html"]').count() > 0);
               await page.locator('a[href="guide.html"]').first().click();
               assert.ok(page.url().endsWith('/guide.html'));
+              await page.goto('http://127.0.0.1:8080/article-cashmere-care.html');
+              assert.equal(await page.locator('#post-faq h3').count(), 2);
+              assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
               await page.close();
               console.log('PASS viewport', width);
             }
